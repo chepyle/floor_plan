@@ -1,0 +1,14 @@
+[project]
+name = "floor-plan"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.128.0",
+    "google-generativeai>=0.8.6",
+    "pdf2image>=1.17.0",
+    "pillow>=12.1.0",
+    "python-multipart>=0.0.21",
+    "uvicorn>=0.40.0",
+]
