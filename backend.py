@@ -3,7 +3,7 @@ import io
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pdf2image import convert_from_bytes
-import google.generativeai as genai
+from google import genai
 from PIL import Image
 import json
 
@@ -22,12 +22,13 @@ app.add_middleware(
 api_key = os.environ.get("GEMINI_API_KEY")
 if not api_key:
     print("Warning: GEMINI_API_KEY not found in environment variables.")
+    client = None
 else:
-    genai.configure(api_key=api_key)
+    client = genai.Client(api_key=api_key)
 
 @app.post("/analyze")
 async def analyze_floor_plan(file: UploadFile = File(...)):
-    if not api_key:
+    if not client:
         raise HTTPException(status_code=500, detail="GEMINI_API_KEY not configured on server.")
 
     try:
@@ -43,7 +44,6 @@ async def analyze_floor_plan(file: UploadFile = File(...)):
             raise HTTPException(status_code=400, detail=f"Error processing PDF: {str(e)}")
 
         # Prepare prompt for Gemini
-        model = genai.GenerativeModel('gemini-1.5-flash') # Use a capable model
         
         prompt = """
         Analyze this floor plan image.
@@ -66,7 +66,10 @@ async def analyze_floor_plan(file: UploadFile = File(...)):
         }
         """
 
-        response = model.generate_content([prompt, image])
+        response = client.models.generate_content(
+            model='gemini-2.0-flash',
+            contents=[prompt, image]
+        )
         
         # Clean up response text to ensure it's valid JSON
         text = response.text

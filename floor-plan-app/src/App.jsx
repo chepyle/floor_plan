@@ -7,7 +7,7 @@ function App() {
     <div className="app-container">
       <h1>Floor Plan Interface</h1>
       <div className="main-content">
-        <PDFViewer file="/floor_plan.pdf" />
+        <PDFViewer file="floor_plan.pdf" />
       </div>
     </div>
   )

@@ -11,7 +11,8 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
     import.meta.url,
 ).toString();
 
-const PDFViewer = ({ file }) => {
+const PDFViewer = ({ file: initialFile }) => {
+    const [file, setFile] = useState(initialFile);
     const [numPages, setNumPages] = useState(null);
     const [pageNumber, setPageNumber] = useState(1);
     const [pageDimensions, setPageDimensions] = useState({ width: 0, height: 0 });
@@ -21,10 +22,21 @@ const PDFViewer = ({ file }) => {
     const [furniture, setFurniture] = useState([]);
     const [pageRef, setPageRef] = useState(null);
     const fileInputRef = useRef(null);
+    const pdfInputRef = useRef(null);
 
     const [newFurnitureWidth, setNewFurnitureWidth] = useState(2);
     const [newFurnitureDepth, setNewFurnitureDepth] = useState(1);
     const [newFurnitureRotation, setNewFurnitureRotation] = useState(0);
+
+    const loadPDF = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        setFile(file);
+        setPageNumber(1);
+        setScale(null);
+        setFurniture([]);
+        e.target.value = null;
+    };
 
     function onDocumentLoadSuccess({ numPages }) {
         setNumPages(numPages);
@@ -154,10 +166,12 @@ const PDFViewer = ({ file }) => {
         if (typeof file === 'string') {
             try {
                 const response = await fetch(file);
+                if (!response.ok) throw new Error(`Failed to fetch PDF: ${response.statusText}`);
                 const blob = await response.blob();
                 fileToUpload = new File([blob], "floor_plan.pdf", { type: "application/pdf" });
             } catch (e) {
-                alert("Could not fetch PDF file for analysis.");
+                console.error("Fetch error:", e);
+                alert(`Could not fetch PDF file for analysis: ${e.message}`);
                 return;
             }
         } else {
@@ -237,13 +251,22 @@ const PDFViewer = ({ file }) => {
                 </div>
 
                 <button onClick={saveLayout}>Save</button>
-                <button onClick={() => fileInputRef.current.click()}>Load</button>
+                <button onClick={() => fileInputRef.current.click()}>Load Layout</button>
                 <input
                     type="file"
                     ref={fileInputRef}
                     style={{ display: 'none' }}
                     accept=".json"
                     onChange={loadLayout}
+                />
+
+                <button onClick={() => pdfInputRef.current.click()}>Load PDF</button>
+                <input
+                    type="file"
+                    ref={pdfInputRef}
+                    style={{ display: 'none' }}
+                    accept=".pdf"
+                    onChange={loadPDF}
                 />
                 <button onClick={() => setMode('none')}>Stop</button>
                 <button onClick={() => setUnits(u => u === 'metric' ? 'imperial' : 'metric')}>

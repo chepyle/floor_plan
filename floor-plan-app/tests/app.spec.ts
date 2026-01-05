@@ -56,7 +56,7 @@ test.describe('Floor Plan App', () => {
         page.on('dialog', dialog => dialog.accept());
 
         // Click auto-calibrate
-        await page.getByRole('button', { name: 'Auto-Calibrate' }).click();
+        await page.getByRole('button', { name: 'Auto-Calibrate (Local)' }).click();
 
         // We expect it to either succeed or fail with an alert.
         // If it fails, it shows an alert. If it succeeds, it shows a confirm.

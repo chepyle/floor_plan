@@ -1,10 +1,10 @@
 import os
-import google.generativeai as genai
+from google import genai
 from pdf2image import convert_from_path
 import PIL.Image
 
 # Configure Gemini
-genai.configure(api_key=os.environ["GEMINI_API_KEY"])
+client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
 def analyze_floor_plan(pdf_path):
     print(f"Converting {pdf_path} to image...")
@@ -26,13 +26,10 @@ def analyze_floor_plan(pdf_path):
     print("Saved temp_floor_plan.jpg")
 
     print("Listing available models...")
-    for m in genai.list_models():
-        if 'generateContent' in m.supported_generation_methods:
-            print(m.name)
+    for m in client.models.list():
+        print(m.name)
 
     print("Sending to Gemini...")
-    # Try gemini-pro-vision or gemini-1.5-flash-latest if available
-    model = genai.GenerativeModel('gemini-3-flash-preview')
     
     prompt = """
     Analyze this floor plan image. 
@@ -42,7 +39,10 @@ def analyze_floor_plan(pdf_path):
     4. Return the result as a JSON object with keys: "dimensions" (list of {label, estimated_length_pixels}), "inferred_scale" (number or null).
     """
 
-    response = model.generate_content([prompt, image])
+    response = client.models.generate_content(
+        model='gemini-2.0-flash',
+        contents=[prompt, image]
+    )
     print("\n--- LLM Response ---")
     print(response.text)
 
